@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Community Mart Admin",
+    "slug": "community-mart-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "communitymartadmin",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.communitymart.admin"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FF6600",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.communitymart.admin"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#FF6600"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {}
+    }
+  }
+}
