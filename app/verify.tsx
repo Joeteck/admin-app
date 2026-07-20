@@ -5,6 +5,7 @@ import { useAuth } from '../src/lib/auth-context';
 import { Button } from '../src/components/Button';
 import { TextField } from '../src/components/TextField';
 import { colors, spacing, typography } from '../src/theme/tokens';
+import { getErrorMessage } from '../src/lib/errors';
 
 export default function VerifyScreen() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
@@ -34,7 +35,7 @@ export default function VerifyScreen() {
         router.replace('/(tabs)/dashboard');
       }, 0);
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? 'Invalid or expired code');
+      setError(getErrorMessage(err, 'Invalid or expired code'));
     } finally {
       setLoading(false);
     }
