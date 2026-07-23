@@ -2,14 +2,17 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../src/lib/auth-context';
+import { getErrorMessage } from '../src/lib/errors';
+import { Role } from '../src/types/models';
+
+const STAFF_ROLES: Role[] = ['STAFF', 'OWNER', 'SUPER_ADMIN'];
 import { Button } from '../src/components/Button';
 import { TextField } from '../src/components/TextField';
 import { colors, spacing, typography } from '../src/theme/tokens';
-import { getErrorMessage } from '../src/lib/errors';
 
 export default function VerifyScreen() {
   const { phone } = useLocalSearchParams<{ phone: string }>();
-  const { verifyOtp, hasStaffAccess, logout } = useAuth();
+  const { verifyOtp, logout } = useAuth();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,16 +27,13 @@ export default function VerifyScreen() {
 
     setLoading(true);
     try {
-      await verifyOtp(phone, code.trim(), name.trim() || undefined);
-      // hasStaffAccess reflects state right after this render commits — checked on next tick.
-      setTimeout(async () => {
-        if (!hasStaffAccess) {
-          setError('This app is for store staff only. Your account doesn\u2019t have access.');
-          await logout();
-          return;
-        }
-        router.replace('/(tabs)/dashboard');
-      }, 0);
+      const loggedInUser = await verifyOtp(phone, code.trim(), name.trim() || undefined);
+      if (!STAFF_ROLES.includes(loggedInUser.role)) {
+        setError('This app is for store staff only. Your account doesn\u2019t have access.');
+        await logout();
+        return;
+      }
+      router.replace('/(tabs)/dashboard');
     } catch (err: any) {
       setError(getErrorMessage(err, 'Invalid or expired code'));
     } finally {

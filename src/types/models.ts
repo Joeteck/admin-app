@@ -45,7 +45,9 @@ export const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
 
 export interface User {
   id: string;
-  phone: string;
+  phone: string | null;
+  email: string | null;
+  avatarUrl: string | null;
   name: string | null;
   role: Role;
   isActive: boolean;

@@ -9,7 +9,8 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   hasStaffAccess: boolean;
   requestOtp: (phone: string) => Promise<void>;
-  verifyOtp: (phone: string, code: string, name?: string) => Promise<void>;
+  verifyOtp: (phone: string, code: string, name?: string) => Promise<User>;
+  loginWithGoogle: (supabaseAccessToken: string) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -45,12 +46,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await authApi.requestOtp(phone);
   }, []);
 
-  const verifyOtp = useCallback(async (phone: string, code: string, name?: string) => {
+  const verifyOtp = useCallback(async (phone: string, code: string, name?: string): Promise<User> => {
     const tokens = await authApi.verifyOtp(phone, code, name);
     await secureStorage.set(STORAGE_KEYS.accessToken, tokens.accessToken);
     await secureStorage.set(STORAGE_KEYS.refreshToken, tokens.refreshToken);
-    await refreshUser();
-  }, [refreshUser]);
+    const me = await authApi.me();
+    setUser(me);
+    return me;
+  }, []);
+
+  const loginWithGoogle = useCallback(async (supabaseAccessToken: string): Promise<User> => {
+    const tokens = await authApi.googleLogin(supabaseAccessToken);
+    await secureStorage.set(STORAGE_KEYS.accessToken, tokens.accessToken);
+    await secureStorage.set(STORAGE_KEYS.refreshToken, tokens.refreshToken);
+    const me = await authApi.me();
+    setUser(me);
+    return me;
+  }, []);
 
   const logout = useCallback(async () => {
     await secureStorage.remove(STORAGE_KEYS.accessToken);
@@ -66,10 +78,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasStaffAccess: !!user && STAFF_ROLES.includes(user.role),
       requestOtp,
       verifyOtp,
+      loginWithGoogle,
       logout,
       refreshUser,
     }),
-    [user, isLoading, requestOtp, verifyOtp, logout, refreshUser],
+    [user, isLoading, requestOtp, verifyOtp, loginWithGoogle, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
