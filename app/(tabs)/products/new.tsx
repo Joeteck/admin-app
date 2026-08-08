@@ -3,6 +3,7 @@ import { Alert, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { ProductForm, ProductFormValues } from '../../../src/components/ProductForm';
 import { useCreateProduct } from '../../../src/hooks/use-products';
+import { parseApiError } from '../../../src/lib/error-utils';
 import { colors } from '../../../src/theme/tokens';
 
 export default function NewProductScreen() {
@@ -14,6 +15,7 @@ export default function NewProductScreen() {
         categoryId: values.categoryId,
         name: values.name.trim(),
         description: values.description.trim() || undefined,
+        imageUrl: values.imageUrl || undefined,
         unit: values.unit.trim(),
         price: Number(values.price),
         stock: Number(values.stock) || 0,
@@ -22,7 +24,7 @@ export default function NewProductScreen() {
       {
         onSuccess: () => router.back(),
         onError: (err: any) =>
-          Alert.alert('Could not create product', err?.response?.data?.message?.toString() ?? 'Try again'),
+          Alert.alert('Could not create product', parseApiError(err)),
       },
     );
   }

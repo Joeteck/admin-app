@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, View, Image } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { ProductForm, ProductFormValues } from '../../../src/components/ProductForm';
 import { Card } from '../../../src/components/Card';
@@ -7,6 +7,7 @@ import { Button } from '../../../src/components/Button';
 import { TextField } from '../../../src/components/TextField';
 import { useProduct, useUpdateProduct } from '../../../src/hooks/use-products';
 import { useAdjustStock } from '../../../src/hooks/use-inventory';
+import { parseApiError } from '../../../src/lib/error-utils';
 import { colors, spacing, typography } from '../../../src/theme/tokens';
 
 export default function EditProductScreen() {
@@ -36,6 +37,7 @@ export default function EditProductScreen() {
           categoryId: values.categoryId,
           name: values.name.trim(),
           description: values.description.trim() || undefined,
+          imageUrl: values.imageUrl || undefined,
           unit: values.unit.trim(),
           price: Number(values.price),
           lowStockAt: Number(values.lowStockAt) || 5,
@@ -44,7 +46,7 @@ export default function EditProductScreen() {
       {
         onSuccess: () => router.back(),
         onError: (err: any) =>
-          Alert.alert('Could not save changes', err?.response?.data?.message?.toString() ?? 'Try again'),
+          Alert.alert('Could not save changes', parseApiError(err)),
       },
     );
   }

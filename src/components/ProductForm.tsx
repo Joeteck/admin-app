@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator, Alert } from 'react-native';
 import { useCategories } from '../hooks/use-categories';
 import { TextField } from './TextField';
 import { Button } from './Button';
+import { ImageUpload } from './ImageUpload';
+import { useImageUpload, pickImage } from '../hooks/use-image-upload';
 import { colors, radius, spacing, typography } from '../theme/tokens';
 
 export interface ProductFormValues {
   categoryId: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   unit: string;
   price: string;
   stock: string;
@@ -27,6 +30,7 @@ const DEFAULTS: ProductFormValues = {
   categoryId: '',
   name: '',
   description: '',
+  imageUrl: null,
   unit: '',
   price: '',
   stock: '0',
@@ -35,11 +39,28 @@ const DEFAULTS: ProductFormValues = {
 
 export function ProductForm({ initialValues, submitLabel, loading, showStockField = true, onSubmit }: ProductFormProps) {
   const categoriesQuery = useCategories();
+  const imageUpload = useImageUpload();
   const [values, setValues] = useState<ProductFormValues>({ ...DEFAULTS, ...initialValues });
   const [error, setError] = useState<string | null>(null);
 
   function update<K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleImageSelect() {
+    const uri = await pickImage();
+    if (!uri) return;
+
+    try {
+      const result = await imageUpload.mutateAsync(uri);
+      update('imageUrl', result.url);
+    } catch (err: any) {
+      Alert.alert('Upload failed', err?.response?.data?.message ?? 'Could not upload image');
+    }
+  }
+
+  function handleImageRemove() {
+    update('imageUrl', null);
   }
 
   function handleSubmit() {
@@ -66,6 +87,20 @@ export function ProductForm({ initialValues, submitLabel, loading, showStockFiel
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.label}>Product image</Text>
+      <ImageUpload
+        imageUrl={values.imageUrl}
+        onPress={handleImageSelect}
+        onRemove={values.imageUrl ? handleImageRemove : undefined}
+        loading={imageUpload.isPending}
+      />
+      {imageUpload.isPending && (
+        <View style={styles.uploadingIndicator}>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={styles.uploadingText}>Uploading...</Text>
+        </View>
+      )}
+
       <Text style={styles.label}>Category</Text>
       <View style={styles.chipRow}>
         {(categoriesQuery.data ?? []).map((category) => {
@@ -139,4 +174,6 @@ const styles = StyleSheet.create({
   chipTextActive: { color: colors.textOnPrimary },
   error: { ...typography.caption, color: colors.danger },
   submitButton: { marginTop: spacing.md },
+  uploadingIndicator: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs },
+  uploadingText: { ...typography.caption, color: colors.textMuted },
 });

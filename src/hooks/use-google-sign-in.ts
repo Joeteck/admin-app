@@ -6,8 +6,6 @@ import { useAuth } from '../lib/auth-context';
 import { getErrorMessage } from '../lib/errors';
 import { User } from '../types/models';
 
-WebBrowser.maybeCompleteAuthSession();
-
 interface UseGoogleSignInResult {
   signInWithGoogle: () => Promise<User | null>;
   loading: boolean;
